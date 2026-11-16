@@ -2,6 +2,7 @@
 from datetime import datetime
 
 from pydantic import BaseModel
+from typing import Literal
 
 
 class User(BaseModel):
@@ -15,3 +16,9 @@ class Post(BaseModel):
     user_id: int
     content: str
     created_at: datetime | None = None
+
+
+class FeedRequest(BaseModel):
+    user_id: int
+    limit: int = 20
+    strategy: Literal["for_you", "chronological", "learned"] = "for_you"

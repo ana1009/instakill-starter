@@ -1,7 +1,7 @@
 import time
 from typing import Dict, Any
 from app.db import database
-from app.services.feed_ranker import rank_feed, rank_chronological
+from app.services.feed_ranker import rank_feed, rank_chronological, rank_feed_learned
 
 
 def build_feed(user_id: int, limit: int, strategy: str) -> Dict[str, Any]:
@@ -20,10 +20,16 @@ def build_feed(user_id: int, limit: int, strategy: str) -> Dict[str, Any]:
 
     signals = {
         "followed_authors": database.get_user_followed_authors(user_id),
-        "post_likes": database.get_global_post_likes()
+        "post_likes": database.get_global_post_likes(),
+        "user_likes_count": len(liked_ids)
     }
-    weights = {"freshness": 1.0, "affinity": 2.0, "popularity": 1.0}
+
     now = int(time.time())
 
-    results = rank_feed(candidates, signals, now, weights, limit)
+    if strategy == "learned":
+        results = rank_feed_learned(candidates, signals, now, limit)
+    else:  # strategy == "for_you" or fallback
+        weights = {"freshness": 1.0, "affinity": 2.0, "popularity": 1.0}
+        results = rank_feed(candidates, signals, now, weights, limit)
+
     return {"user_id": user_id, "strategy": strategy, "results": results}

@@ -73,7 +73,7 @@ Generates a feed of posts for a specific user, sorted either by a personalized r
 **Query Parameters:**
 - `user_id` (integer, required): The ID of the user requesting the feed.
 - `limit` (integer, optional): The maximum number of posts to return. Must be between 1 and 50. Default is 20.
-- `strategy` (string, optional): The ranking strategy to use. Must be either `for_you` or `chronological`. Default is `for_you`.
+- `strategy` (string, optional): The ranking strategy to use. Must be `for_you`, `chronological`, or `learned`. Default is `for_you`.
 
 **Response Formats:**
 - **200 OK**: Successfully generated the feed.
@@ -99,7 +99,7 @@ Generates a feed of posts for a specific user, sorted either by a personalized r
     ]
   }
   
-(Note: The score field is only present when strategy="for_you". Ties in score or timestamp are broken deterministically by ascending post_id.)
+*(Note: The `score` field is only present when `strategy="for_you"` or `strategy="learned"`. Ties in score or timestamp are broken deterministically by ascending `post_id`.)*
 
 404 Not Found: The provided user_id does not exist in the database.
 

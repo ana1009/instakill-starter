@@ -76,7 +76,7 @@ def search_posts(q: str = Query(..., min_length=1), limit: int = Query(5, ge=1, 
 def get_feed(
         user_id: int,
         limit: int = Query(20, ge=1, le=50),
-        strategy: str = Query("for_you", pattern="^(for_you|chronological)$")
+        strategy: str = Query("for_you", pattern="^(for_you|chronological|learned)$")
 ):
     """Generates the feed for a specific user."""
     feed_response = build_feed(user_id, limit, strategy)
