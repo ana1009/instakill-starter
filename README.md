@@ -64,3 +64,13 @@ The `learned` strategy in `GET /feed` utilizes a trained single-hidden-layer Neu
 - **Signals Used**: Freshness, Affinity, Popularity, Activity (user history volume), Lifetime (total post likes), and linear Age.
 - **Storage**: The model weights and normalization constants (mu/sd) are persisted in `like_model.npz` and loaded into memory once at application startup.
 - **Performance**: The forward pass runs completely vectorized over all candidate posts `O(C · 6 · 16)`. Combined with the `O(C log k)` heap extraction, the neural network adds virtually zero Python loop overhead, processing 10,000 candidates in under 5ms.
+
+
+## Environment Variables (Week 9)
+
+| Variable | Default | Description |
+|---|---|---|
+| `LLM_URL` | `http://localhost:1234/v1/chat/completions` | Full URL of the local OpenAI-compatible chat completions endpoint |
+| `LLM_MODEL` | `google/gemma-4-e2b` | Model identifier sent to the local LLM server |
+| `LLM_TIMEOUT_SECONDS` | `30` | HTTP timeout in seconds for LLM requests |
+| `SPAM_FILTER` | `classifier` | Active post moderation backend: `classifier`, `llm`, or `off` |

@@ -104,3 +104,28 @@ Generates a feed of posts for a specific user, sorted either by a personalized r
 404 Not Found: The provided user_id does not exist in the database.
 
 422 Unprocessable Entity: Validation error (e.g., limit is out of bounds or strategy is unrecognized).
+
+
+## Week 9 Endpoints & Fields
+
+### `spam_status` on Posts
+All post records include `spam_status`: `"ok" | "spam" | "unchecked"`.
+- Seeded posts default to `"unchecked"`.
+- Spam posts are flagged via `spam_status`, never rejected.
+
+### `POST /posts`
+- **Request:** `{"user_id": 1, "content": "..."}`
+- **Response (`201`):** `{"id": 9743, "user_id": 1, "content": "...", "spam_status": "ok", "created_at": "..."}`
+
+### `PATCH /posts/{post_id}`
+- **Request:** `{"content": "..."}`
+- **Response (`200`):** Updated post object with re-evaluated `spam_status` (`404` if post not found).
+
+### `POST /funnyfy`
+- **Request:** `{"text": "<1..500 characters>"}`
+- **Response (`200`):** `{"original": "...", "rewritten": "...", "style": "pun|sarcasm|absurd", "model": "..."}`
+- **Errors:** `422` invalid input; `503` LLM unreachable/timeout; `502` no valid `propose_rewrite` tool call after one retry. Persists nothing.
+
+### `POST /moderation/check`
+- **Request:** `{"text": "..."}`
+- **Response (`200`):** Runs both `classifier` and `llm` filters without persisting; returns each `verdict` (`true`, `false`, or `null` on failure), `spam_status`, `latency_ms`, and `category`/`reason` for `llm`.
