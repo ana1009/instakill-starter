@@ -4,7 +4,7 @@ from app.db import database
 from app.services.feed_ranker import rank_feed, rank_chronological, rank_feed_learned
 
 
-def build_feed(user_id: int, limit: int, strategy: str) -> Dict[str, Any]:
+def build_feed(user_id: int, limit: int, strategy: str, now: int | None = None) -> Dict[str, Any]:
     """Orchestrates data fetching and ranking for the feed."""
     if not database.check_user_exists(user_id):
         return None  # Handled as 404 in the API edge
@@ -24,7 +24,8 @@ def build_feed(user_id: int, limit: int, strategy: str) -> Dict[str, Any]:
         "user_likes_count": len(liked_ids)
     }
 
-    now = int(time.time())
+    if now is None:
+        now = int(time.time())
 
     if strategy == "learned":
         results = rank_feed_learned(candidates, signals, now, limit)
